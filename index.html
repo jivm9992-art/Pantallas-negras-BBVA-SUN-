@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAI Terminal - Emulador BBVA Completo</title>
+    <style>
+        /* Estética de Terminal Mainframe */
+        body {
+            background-color: #000000;
+            color: #5ce6e6;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .terminal-screen {
+            width: 80ch;
+            height: 35em;
+            position: relative;
+            cursor: text;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            font-size: 16px;
+        }
+
+        pre {
+            margin: 0;
+            font-family: inherit;
+            white-space: pre;
+            line-height: 1.2;
+        }
+
+        /* Colores corporativos */
+        .c-yellow { color: #ffff00; }
+        .c-cyan   { color: #5ce6e6; }
+        .c-white  { color: #ffffff; }
+        .c-red    { color: #ff3333; }
+        .c-green  { color: #4dfa1a; }
+
+        /* Inputs camuflados */
+        .cmd-input {
+            background-color: transparent !important;
+            color: inherit;
+            border: none !important;
+            outline: none !important;
+            font-family: inherit;
+            font-size: inherit;
+            text-transform: uppercase;
+            padding: 0;
+        }
+
+        .cmd-input:focus { background-color: rgba(92, 230, 230, 0.2) !important; }
+
+        .in-1 { width: 1.5ch; text-align: center; }
+        .in-2 { width: 2.5ch; text-align: center; }
+        .in-4 { width: 4.5ch; }
+        .in-6 { width: 6.5ch; }
+        .in-8 { width: 8.5ch; }
+        .in-10 { width: 10.5ch; }
+        .in-12 { width: 12.5ch; }
+        .in-15 { width: 15.5ch; }
+        .in-18 { width: 18.5ch; }
+        .in-20 { width: 20.5ch; }
+
+        /* INPUTS OCULTOS */
+        .input-oculto {
+            background-color: #0f2b2b !important;
+            color: transparent !important;
+            text-shadow: 0 0 0 transparent !important;
+            caret-color: #5ce6e6;
+        }
+        .input-oculto:focus { background-color: #174242 !important; }
+
+        /* Ventana Pop-up _CS130 */
+        .popup-cs130 {
+            display: none;
+            position: absolute;
+            top: 15em;
+            left: 5ch;
+            background-color: #000000;
+            color: #ffffff;
+            border: 1px solid #ffffff;
+            padding: 0.5em 1em;
+            width: 45ch;
+            height: 6em;
+            z-index: 10;
+        }
+
+        /* OIA - Barra de estado */
+        .oia-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #5ce6e6;
+            padding-top: 5px;
+            font-size: 14px;
+        }
+        .oia-ma { background-color: #0000aa; color: #ffffff; padding: 0 5px; margin-right: 15px; }
+    </style>
+</head>
+<body onclick="enfocarInputActivo()">
+
+    <div class="terminal-screen">
+        
+        <div id="pantalla-0">
+<pre>
+       BBBBBBBBBBBBB   BBBBBBBBBBBBB   VVVV        VVVV       AAAA
+       BBBB        BB  BBBB        BB  VVVV        VVVV      AAAAAA
+       BBBB        BB  BBBB        BB  VVVV        VVVV     AAA  AAA
+       BBBBBBBBBBBBB   BBBBBBBBBBBBB   VVVV        VVVV    AAA    AAA
+       BBBBBBBBBBBBB   BBBBBBBBBBBBB   VVVV        VVVV   AAAAAAAAAAAA
+       BBBB        BB  BBBB        BB   VVVV      VVVV    AAAAAAAAAAAA
+       BBBB        BB  BBBB        BB    VVVV    VVVV     AAA      AAA
+       BBBBBBBBBBBBB   BBBBBBBBBBBBB      VVVV  VVVV      AAA      AAA
+       BBBBBBBBBBBBB   BBBBBBBBBBBBB        VVVVVV        AAA      AAA
+
+       -----------------------------------------------------------------
+                                  GRUPO FINANCIERO BBVA BANCOMER
+
+   A  ALTAMIRA PRODUCCION   I  REPORT CONTAB FIL.   S  BURSAT-FIDEI-PREST HIPOT
+   B  CICS DESAR ALTAM      K  TSO PROD. ALTAM      V  TSO DESAR. MEXF
+   C  TSO DESAR.  MEXD      M  CONSULTAS CONTROL-M  W  TSO AFP1 PROD (MEX-COL)
+   D  DILINTEL Y  S.A.R.    N  CONTROL-M CASA BOLSA X  TSO AFP2 PROD (CHIL-PER)
+   E  CLP (CENTRO INFO.)    O  M.U.V. (SIVA)        Z  MP FINANZIA PRODUCCION
+   G  AFP PRODUCCION MEX    Q  CICS CALIDAD ALTAM
+   H  AFP REPORTES MEXICO   R  REPORTES CONTROL-D
+
+APLICACION ==> <input type="text" id="in-p0" class="cmd-input in-1 active-input" maxlength="1" autocomplete="off" autofocus style="border-bottom: 1px solid #5ce6e6;">
+</pre>
+        </div>
+
+        <div id="pantalla-1" style="display: none;">
+<pre>
+<span class="c-yellow">                                B I E N V E N I D O</span>
+<span class="c-yellow">      CL/Supersession</span>           <span class="c-white">BBBBBBB   BBBBBBB VVVV        VV AA</span>
+<span class="c-yellow">      MEXICO PRODUCCION</span>         <span class="c-white">BBB   BBB BBB   BBB VVVV      VV AAAA</span>
+<span class="c-cyan">                000             </span><span class="c-white">BBBBBBB   BBBBBBB   VVVV      VV AAAAAA</span>
+<span class="c-cyan">          R       0   0       R </span><span class="c-white">BBB   BBB BBB   BBB   VVVV    VV AAAAAAAA</span>
+<span class="c-cyan">            R       000 CCCCCCCCCCC </span><span class="c-white">BBBBBBB   BBBBBBB     VVVVVVVV   AAA  AAA</span>
+<span class="c-cyan">              RR      CCCCCCC     RR                      </span><span class="c-white">VVVV    AAA  AAA</span>
+<span class="c-cyan">                 RR CCCCCC           RR</span>
+<span class="c-cyan">               CCCCCCCC               RR  CCCCC       CCCCC    RRRRRR</span>
+<span class="c-cyan">         CCCCCC       RR               RRR CC   CC   CC   CC   RR   RR</span>
+<span class="c-cyan">       CCCCC             RRR           RRR CC        CC        RRRRRR     </span><span class="c-cyan" id="p1-fecha">Fecha: 10/31/19</span>
+<span class="c-cyan">       CCCCC               RRR         RRR CC        CC        RRRR       </span><span class="c-cyan" id="p1-hora">Hora : 09:03:48</span>
+<span class="c-cyan">         CCCCC               RRR       RRR CC   CC   CC   CC   RR  RR     </span><span class="c-cyan">Sistema: MEX4</span>
+<span class="c-cyan">             CCCCC   RRR       RRR     RRR  CCCCC     CCCCC    RR   RR    </span><span class="c-cyan">Terminal:TCPPW67</span>
+<span class="c-cyan">                   CCCCCCC       RRRR</span>
+<span class="c-cyan">                       CCCCCC      RRRR</span>
+<span class="c-cyan">                         RRRRR  CCCCC  RRRRR             </span><span class="c-yellow">Usuario...... <input type="text" id="in-user" class="cmd-input in-8 input-oculto" maxlength="8"></span>
+<span class="c-cyan">                           RRRRR      CCCCCC             </span><span class="c-yellow">Password..... <input type="password" id="in-pass" class="cmd-input in-8 input-oculto" maxlength="8" autocomplete="off"></span>
+<span class="c-cyan">                             RRRRR       CCCCCCC         </span><span class="c-yellow">Cambio Password ? <input type="text" id="in-cambio" class="cmd-input in-1" maxlength="1" value="N" style="color:#5ce6e6;"> (Y or N)</span>
+<span class="c-cyan">                               RRRRR</span>
+<span class="c-cyan">ENTER USERID                                         INTRO   F1 Ayuda   F3 Salida</span>
+</pre>
+        </div>
+
+        <div id="pantalla-2" style="display: none;">
+<pre>
+<span class="c-white">__ Actions   Options   Commands   Features   Help ______________________________</span>
+<span class="c-cyan">KLSVSEL1               <span class="c-yellow">CL/SUPERSESSION Main Menu</span>              More:   +</span>
+
+<span class="c-cyan">Select sessions with a "/" or an action code.</span>
+
+<span class="c-cyan">   Session ID  Description                        Type      Status</span>
+<span class="c-cyan">   ----------  ---------------------------------  --------  ----------</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="CICCPP11" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICCPP11    CICS AFP COLOMBIA PRODUCCION       Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="CICMPTFZ" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICMPTFZ    CICS PARA M. PAGO FINANZIA         Multi</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="CICPPP11" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICPPP11    CICS AFP PERU PRODUCCION           Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="TSOAFPC" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOAFPC     TSO AFP'S LATAM DESARROLLO         Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="TSOAFPD" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOAFPD     AFP'S DESARROLLO LATAM             Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="TSOHD" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOHD       TSO CHILE DESARROLLO (LATAM)       Multi</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="TSOHP" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOHP       TSO CHILE PRODUCCION               Multi</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="CICLTW11" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICLTW11    CICS TEST AFP                      Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="CICCDP11" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICCDP11    CICS DESARROLLO COLOMBIA AFP       Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="CICCTP11" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICCTP11    CICS TEST COLOMBIA AFP             Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="TSOA2" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOA2       TSO DE AFP2 PRODUCCION             Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p2" data-name="TSOXF" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOXF       TSO DESARROLLO MEXF                Multi</span>
+
+<span class="c-cyan">Command ===> </span><input type="text" id="in-cmd1" class="cmd-input in-8" maxlength="8" style="color:#5ce6e6;">                             <span class="c-cyan">MEX4/TCPPW671</span>
+<span class="c-cyan">Enter   F1=Help   F3=Exit   F5=Refresh   F8=Fwd   F9=Retrieve   F10=Action</span>
+</pre>
+        </div>
+
+        <div id="pantalla-3" style="display: none;">
+<pre>
+<span class="c-white">__ Actions   Options   Commands   Features   Help ______________________________</span>
+<span class="c-cyan">KLSVSEL1               <span class="c-yellow">CL/SUPERSESSION Main Menu</span>              More:  -+</span>
+
+<span class="c-cyan">Select sessions with a "/" or an action code.</span>
+
+<span class="c-cyan">   Session ID  Description                        Type      Status</span>
+<span class="c-cyan">   ----------  ---------------------------------  --------  ----------</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="TSOAA" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOAA       TSO PRUEBA                         Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="TSOA" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOA        TSO AFP2 PRODUCCION                Multi     Undefined</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="TSOD" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOD        TSO Perú Producción VIRTPASV       Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="TSOX1" id="in-tsox1" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOX1       TSO PARALLEL TSOX1                 Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="TSOX2" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOX2       TSO PARALLEL TSOX2                 Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="TSOX3" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOX3       TSO PARALLEL TSOX3                 Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="TSOX4" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOX4       TSO PARALLEL TSOX4                 Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="CICMTBU0" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICMTBU0    CICS NATIVO TEST BURSATIL          Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="CICMTCS0" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICMTCS0    CICS NATIVO TEST SAR/HISTORIA      Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="CICMTQ11" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICMTQ11    CICSFOR FOR/QOR DE TEST            Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="CICMTSV0" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">CICMTSV0    CICS NATIVO TEST CASA DE BOLSA     Multi</span>
+<input type="text" class="cmd-input in-1 opt-p3" data-name="TSOMEX3" maxlength="1" placeholder="_" style="color:#5ce6e6;">  <span class="c-white">TSOMEX3     TSO DE DESARROLLO                  Multi</span>
+
+<span class="c-cyan">Command ===> </span><input type="text" id="in-cmd2" class="cmd-input in-8" maxlength="8" style="color:#5ce6e6;">                             <span class="c-cyan">MEX4/TCPPY199</span>
+<span class="c-cyan">Enter   F1=Help   F3=Exit   F5=Refresh   F7=Bkwd  F8=Fwd  F9=Retrieve</span>
+</pre>
+            <div id="popup-cs130" class="popup-cs130">
+<pre>
+ _CS130
+
+   File transfer mode
+   Enabled for session "TSOX1   "
+
+   Press ENTER to continue
+</pre>
+            </div>
+        </div>
+
+        <div id="pantalla-4" style="display: none;">
+<pre>
+<span class="c-white">ICH70001I XMD7150 LAST ACCESS AT 12:16:48 ON WEDNESDAY, JANUARY 9, 2013</span>
+<span class="c-white">IKJ56455I XMD7150 LOGON IN PROGRESS AT 12:23:51 ON JANUARY 9, 2013</span>
+<span class="c-red">*****************************************************************
+** COMUNIDAD DE USUARIOS:                                      **
+** **
+** SE LES INFORMA A LOS USUARIOS DEL DB2I                      **
+** QUE YA ESTA DISPONIBLE EL PROCEDIMIENTO                     **
+** DE LOGON IKJMEXP.                                           **
+** **
+** ANTE CUALQUIER PROBLEMA PARA ENTRAR A SU                    **
+** SESION FAVOR DE REPORTAR VIA FUMEX AL                       **
+** CENTRO DE MANDO.                                            **
+** **
+** INFRAESTRUCTURA DE BASE DE DATOS                            **
+** **
+*****************************************************************</span>
+<span class="c-red">*** </span><input type="text" id="in-p4" class="cmd-input in-1 c-red" maxlength="1">
+</pre>
+        </div>
+
+        <div id="pantalla-5" style="display: none;">
+<pre>
+                               <span class="c-red">z/OS   v1.11   INFRAESTRUCTURA CENTRAL PRODUCCION PU</span>
+
+<span class="c-cyan">Seleccionar Opcion ===></span> <input type="text" id="in-p5" class="cmd-input in-1 c-cyan" maxlength="1" autocomplete="off" style="border-bottom: 1px solid #5ce6e6;">
+
+<span class="c-yellow">PDF                               Funciones Locales               SYSPLEX  -  SYSPBBV</span>
+<span class="c-cyan">----------------------            -------------------------</span>       <span class="c-yellow">SYSID    -  MEX1</span>
+<span class="c-white">0</span> <span class="c-green">Settings</span>                        <span class="c-white">OS</span> <span class="c-green">System Support Options</span>     <span class="c-yellow">Group    -  XMD7150</span>
+<span class="c-white">1</span> <span class="c-green">Browse</span>                          <span class="c-white">OU</span> <span class="c-green">User Options</span>               <span class="c-yellow">User     -  XMD7150</span>
+<span class="c-white">2</span> <span class="c-green">Edit</span>                            <span class="c-white">SD</span> <span class="c-green">SDSF</span>                       <span class="c-yellow">Time     -  12:32</span>
+<span class="c-white">3</span> <span class="c-green">Utilities</span>
+<span class="c-white">4</span> <span class="c-green">Foreground</span>
+<span class="c-white">5</span> <span class="c-green">Batch</span>                           <span class="c-white">DB</span> <span class="c-green">Ambiente DB2</span>
+<span class="c-white">6</span> <span class="c-green">Command</span>                         <span class="c-white">PP</span> <span class="c-green">Programas Producto</span>
+<span class="c-white">7</span> <span class="c-green">Dialog Test</span>
+<span class="c-white">8</span> <span class="c-green">LM Utilities</span>
+<span class="c-white">9</span> <span class="c-green">SCLM</span>
+<span class="c-white">C</span> <span class="c-green">Changes</span>
+<span class="c-white">T</span> <span class="c-green">Tutorial</span>
+
+
+<span class="c-white">X Exit</span>
+<span class="c-white">F1=HELP      F2=SPLIT      F3=END       F4=RETURN    F5=RFIND     F6=RCHANGE</span>
+<span class="c-white">F7=UP        F8=DOWN       F9=SWAP      F10=LEFT     F11=RIGHT    F12=RETRIEVE</span>
+<span class="c-cyan" style="display:block; border-top:1px solid #5ce6e6; margin-top:2em;"></span></pre>
+        </div>
+
+        <div id="pantalla-6" style="display: none;">
+<pre>
+<span class="c-white">  Menu  List  Mode  Functions  Utilities  Help</span>
+<span class="c-white">--------------------------------------------------------------------------------</span>
+<span class="c-white">                                ISPF Command Shell</span>
+<span class="c-green">Enter TSO or Workstation commands below:</span>
+
+<span class="c-yellow">===></span> <input type="text" id="in-p6" class="cmd-input in-12 c-cyan" maxlength="12" autocomplete="off" style="border-bottom: 1px solid #5ce6e6;">
+
+<span class="c-cyan">--------------------------------------------------------------------------------</span>
+<span class="c-green">Place cursor on choice and press enter to Retrieve command</span>
+
+<span id="ispf-history"></span></pre>
+        </div>
+
+        <div id="pantalla-7" style="display: none;">
+<pre>
+<span class="c-white">  Menu  List  Mode  Functions  Utilities  Help</span>
+<span class="c-white">--------------------------------------------------------------------------------</span>
+<span class="c-white">                                ISPF Command Shell</span>
+<span class="c-green">Enter TSO or Workstation commands below:</span>
+
+<span class="c-yellow">===></span> <span class="c-cyan" id="p7-echo"></span>
+
+<span class="c-cyan">--------------------------------------------------------------------------------</span>
+<span class="c-green">Place cursor on choice and press enter to Retrieve command</span>
+
+<span id="ispf-history-p7"></span><span class="c-white" id="p7-datos-usuario" style="background-color: #000;"></span>
+<span class="c-red">***</span> <input type="text" id="in-p7" class="cmd-input in-1 c-red" maxlength="1">
+</pre>
+        </div>
+
+        <div id="pantalla-8" style="display: none;">
+<pre id="p8-datos-temporales" class="c-red">
+</pre>
+<span class="c-red">***</span> <input type="text" id="in-p8" class="cmd-input in-1 c-red" maxlength="1">
+        </div>
+
+        <div id="pantalla-9" style="display: none;">
+<pre>
+<span class="c-cyan">_BIENVENIDOS AL CICSTOR PRODUCCION MEXICO PARALLEL SYS V520 <span class="hora-hoy"></span></span>
+
+<span class="c-cyan">        ******\   ******\   ******\   ******\(R)</span>
+<span class="c-cyan">       ********\ ******\ *******\ *******\</span>
+<span class="c-cyan">       **\\\\**\   **\\\ **\\\\**\ **\\\\**\</span>
+<span class="c-cyan">       **\    \\   **\   **\    \\ **\    \\</span>
+<span class="c-cyan">       **\         **\   **\       *******\</span>
+<span class="c-cyan">       **\         **\   **\       *******\</span>
+<span class="c-cyan">       **\         **\   **\       \\\\**\</span>
+<span class="c-cyan">       **\    **\  **\   **\    **\**\    **\</span>
+<span class="c-cyan">       ********\ ******\ *******\ *******\</span>
+<span class="c-cyan">        ******\\ ******\  ******\\ ******\\</span>
+<span class="c-cyan">        \\\\\\   \\\\\\   \\\\\\   \\\\\\</span>
+</pre>
+        </div>
+
+        <div id="pantalla-10" style="display: none;">
+<pre>
+<input type="text" id="in-p10" class="cmd-input in-4 c-green" maxlength="4" autocomplete="off" style="border-bottom: 1px solid #4dfa1a;">
+</pre>
+        </div>
+
+        <div id="pantalla-11" style="display: none;">
+<pre>
+                                 <span class="c-white">Signon to CICS                       APPLID CICMPT14</span>
+
+<span class="c-white">BIENVENIDOS AL CICSTOR PRODUCCION MEXICO PARALLEL SYS V520</span>
+
+
+<span class="c-cyan">Type your userid and password, then press ENTER:</span>
+
+     <span class="c-cyan">Userid . . . .</span> <input type="text" id="in-cics-user" class="cmd-input in-8 input-oculto" maxlength="8">         <span class="c-cyan">Groupid . . .</span> <input type="text" class="cmd-input in-8 input-oculto" maxlength="8" disabled>
+     <span class="c-cyan">Password . . .</span> <input type="password" id="in-cics-pass" class="cmd-input in-8 input-oculto" maxlength="8" autocomplete="off">
+     <span class="c-cyan">Language . . .</span> <input type="text" class="cmd-input in-1" maxlength="2" disabled>
+
+     <span class="c-cyan">New Password . .</span> <input type="password" class="cmd-input in-8 input-oculto" maxlength="8" disabled>
+
+
+<span class="c-cyan" id="cics-msg"></span>
+<span class="c-cyan">F3=Exit</span>
+</pre>
+        </div>
+
+        <div id="pantalla-12" style="display: none;">
+<pre>
+<input type="text" id="in-p12" class="cmd-input in-4 c-green" maxlength="4" autocomplete="off" style="border-bottom: 1px solid #4dfa1a;">
+</pre>
+        </div>
+
+        <div id="pantalla-13" style="display: none;">
+<pre>
+<span class="c-white">0074 W186                       ARQUITECTURA                      PA24 <span class="fecha-hoy"></span></span>
+<span class="c-white">0085 XMZ8769          CONSULTA USUARIOS R.H. Y SEG. CEN.          QG49 <span class="hora-hoy"></span></span>
+<span class="c-white">QGA8012 SISTEMA PERMITE ALTA.</span>
+
+     <span class="c-yellow">USER   : </span><input type="text" id="in-qg49-user" class="cmd-input in-8 c-cyan" maxlength="8" style="border-bottom: 1px solid #5ce6e6;">
+
+     <span class="c-cyan">NOMBRE : <span id="qg49-nombre"></span></span>
+
+
+
+     <span class="c-white">CR  RH   PERFIL  RH    CR   SEG   PERFIL SEG</span>
+     <span class="c-cyan" id="qg49-cr-rh"></span>     <span class="c-cyan" id="qg49-perf-rh"></span>      <span class="c-cyan" id="qg49-cr-seg"></span>      <span class="c-cyan" id="qg49-perf-seg"></span>
+
+          <span class="c-white">ESTADO RH               ESTADO SEG</span>
+          <span class="c-cyan" id="qg49-est-rh"></span>               <span class="c-cyan" id="qg49-est-seg"></span>
+
+
+
+<span class="c-white">IN CONSUL F4 LIMPIA                                                 CL SALIR</span>
+</pre>
+        </div>
+
+        <div id="pantalla-14" style="display: none;">
+<pre>
+<span class="c-white">0085 XMZ8769          CONSULTA DE TEMPORALIDADES SUCURSAL         QSME <span class="hora-hoy"></span></span>
+<span class="c-white">QSA0010 SISTEMA LISTO PARA CONSULTA.</span>
+
+     <span class="c-yellow">USER   : </span><input type="text" id="in-qsme-user" class="cmd-input in-8 c-cyan" maxlength="8" style="border-bottom: 1px solid #5ce6e6;">
+
+
+
+
+
+<span class="c-white">IN CONSUL F4 LIMPIA                                                 CL SALIR</span>
+</pre>
+        </div>
+
+        <div id="pantalla-15" style="display: none;">
+<pre>
+<span class="c-white">QSA0095 CONS. D USUARIO EFECTUADA CORRECTAMENTE</span>
+<span class="c-white">------------------------ LINEAS A PANTALLA ------------------------------------</span>
+<span class="c-green">EMPLEADO QUE CUBRE TEMPORALIDAD :</span>
+  <span class="c-green">USUARIO   :</span> <span class="c-cyan" id="qsme-usr1"></span>
+  <span class="c-green">NOMBRE    :</span> <span class="c-cyan" id="qsme-nom1"></span>
+  <span class="c-green">NOMINA    :</span> <span class="c-cyan" id="qsme-nomi1"></span>
+  <span class="c-green">PUESTO    :</span> <span class="c-cyan" id="qsme-puesto"></span>
+  <span class="c-green">CR. ASIG. :</span> <span class="c-cyan" id="qsme-cr"></span>
+
+<span class="c-green">EMPLEADO QUE SALE               :</span>
+  <span class="c-green" id="qsme-s-usr">USUARIO   :</span> 
+  <span class="c-green" id="qsme-s-nom">NOMBRE    :</span> 
+  <span class="c-green" id="qsme-s-nomi">NOMINA    :</span> 
+  <span class="c-green" id="qsme-s-pue">PUESTO    :</span> 
+  <span class="c-green" id="qsme-s-cr">CR. ASIG. :</span> 
+
+<span class="c-yellow">MOTIVO Y PERIODO DE TEMPORALIDAD :</span>
+  <span class="c-green">MOTIVO    :</span> <span class="c-cyan" id="qsme-motivo"></span>
+  <span class="c-green">FECHA INI :</span> <span class="c-cyan" id="qsme-f-ini"></span>       <span class="c-green">(AAAAMMDD)</span>
+  <span class="c-green">FECHA FIN :</span> <span class="c-cyan" id="qsme-f-fin"></span>       <span class="c-green">(AAAAMMDD)</span>
+
+<span class="c-green">USUARIO EN TEMPORALIDAD? :</span> <span class="c-cyan" id="qsme-en-temp"></span>
+<span class="c-white">OK</span>
+</pre>
+        </div>
+
+        <div id="pantalla-16" style="display: none;">
+<pre>
+<span class="c-cyan">0074 N276                       SEGURIDAD Y CONFIDEN                      PA33 <span class="fecha-hoy"></span></span>
+<span class="c-cyan">0085 M823093          CONSULTA INTEGRAL DE USUARIOS               QSCI <span class="hora-hoy"></span></span>
+
+     <span class="c-cyan">APELLIDO PATERNO:</span>
+     <span class="c-cyan">APELLIDO MATERNO:</span>
+     <span class="c-cyan">NOMBRE          :</span>
+     <span class="c-yellow">USERID          :</span> <input type="text" id="in-qsci-user" class="cmd-input in-8 c-cyan" maxlength="8" style="border-bottom: 1px solid #5ce6e6;">        <span class="c-cyan">NOMINA        :</span>
+     <span class="c-cyan">CENTRO          :                 U.GESTORA     :</span>
+
+<span class="c-cyan">_COD_USU_ UGESTO ________NOMBRE_________ ___APELLIDO_PATERNO_ __APELLIDO_MATERNO_</span>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<span class="c-white">IN CONT.  F2 CNSLT  F7 PRIMER F8 AV.PAG                                CL SALIR</span>
+</pre>
+        </div>
+
+        <div id="pantalla-17" style="display: none;">
+<pre>
+<span class="c-cyan">0074 8D0U                       SEGURIDAD Y CONFIDEN                      PA54 <span class="fecha-hoy"></span></span>
+<span class="c-cyan">0172 XMX0433          CONSULTA INTEGRAL DE USUARIOS               QSCI <span class="hora-hoy"></span></span>
+
+     <span class="c-cyan">APELLIDO PATERNO:</span>
+     <span class="c-cyan">APELLIDO MATERNO:</span>
+     <span class="c-cyan">NOMBRE          :</span>
+     <span class="c-yellow">USERID          :</span> <span class="c-cyan" id="qsci-usr-echo"></span>       <span class="c-cyan">NOMINA        :</span>
+     <span class="c-cyan">CENTRO          :                 U.GESTORA     :</span>
+
+<span class="c-cyan">_COD_USU_ UGESTO ________NOMBRE_________ ___APELLIDO_PATERNO_ __APELLIDO_MATERNO_</span>
+<input type="text" id="in-qsci-sel" class="cmd-input in-1 c-green" maxlength="1" style="border-bottom: 1px solid #4dfa1a;"><span class="c-cyan" id="qsci-row"></span>
+
+
+
+
+
+
+
+
+
+
+
+<span class="c-white">QSE0098 NO EXISTE MAS INFORMACION A LISTAR</span>
+<span class="c-white">IN CONT.  F2 CNSLT  F7 PRIMER F8 AV.PAG                                CL SALIR</span>
+</pre>
+        </div>
+
+        <div id="pantalla-18" style="display: none;">
+<pre>
+<span class="c-cyan">0074 H168                       SEGURIDAD Y CONFIDEN                      PA23 <span class="fecha-hoy"></span></span>
+<span class="c-cyan">7921 XMY5141          CONSULTA USUARIOS SISTEMA                   QSCE <span class="hora-hoy"></span></span>
+
+
+
+<span class="c-cyan">Nomina . . . . . . . . . . . . . . . . =  </span><span class="c-green" id="qsce-nomina"></span>
+<span class="c-cyan">Nombre . . . . . . . . . . . . . . . . =  </span><span class="c-green" id="qsce-nombre"></span>
+<span class="c-cyan">Usuario  . . . . . . . . . . . . . . . =  </span><span class="c-green" id="qsce-usr"></span>
+<span class="c-cyan">Entidad  . . . . . . . . . . . . . . . =  </span><span class="c-green" id="qsce-entidad"></span>
+<span class="c-cyan">Puesto . . . . . . . . . . . . . . . . =  </span><span class="c-green" id="qsce-puesto"></span>
+<span class="c-cyan">Puesto Tipo. . . . . . . . . . . . . . =  </span><span class="c-green" id="qsce-ptipo"></span>
+<span class="c-cyan">Centro . . . . . . . . . . . . . . . . =  </span><span class="c-green" id="qsce-centro"></span>
+<span class="c-cyan">Fecha Inicio Validez Perfil  . . . . . =  </span><span class="c-green" id="qsce-fini"></span><span class="c-cyan">  (AAAA-MM-DD)</span>
+<span class="c-cyan">Fecha Fin Validez Perfil . . . . . . . =  </span><span class="c-green" id="qsce-ffin"></span><span class="c-cyan">  (AAAA-MM-DD)</span>
+<span class="c-cyan">Fecha ultimo movimiento  . . . . . . . =  </span><span class="c-green" id="qsce-fmov"></span>
+<span class="c-cyan">Perfil de Confidencialidad . . . . . . =  </span><span class="c-green" id="qsce-perf"></span>
+<span class="c-cyan">Estado . . . . . . . . . . . . . . . . =  </span><span class="c-green" id="qsce-est"></span>
+
+
+
+<span class="c-white">                                                                       CL SALIR</span>
+</pre>
+        </div>
+
+        <div id="pantalla-19" style="display: none;">
+<pre>
+<span class="c-cyan">0074 X820                       ARQUITECTURA                      PT14 <span class="fecha-hoy"></span></span>
+<span class="c-cyan">2250 XMY5141          MANTTO DE CIERRE DE SUCURSALES              QG94 <span class="hora-hoy"></span></span>
+
+
+
+                   <span class="c-cyan">Sucursal</span> <input type="text" id="in-qg94-cr" class="cmd-input in-4 c-green" maxlength="4" style="border-bottom: 1px solid #4dfa1a;" autocomplete="off">
+                   <span class="c-cyan">------------------------------------</span>
+                   <span class="c-white">Estado   </span><span class="c-white" id="qg94-estado"></span>
+                   <span class="c-cyan">Fecha Apertura             </span><span class="c-green" id="qg94-fapertura"></span>
+                   <span class="c-cyan">Fecha Cerró                </span><span class="c-green" id="qg94-fcierre"></span>
+                   <span class="c-cyan">------------------------------------</span>
+
+                   <span class="c-cyan">Usuario1</span> <span class="c-white" id="qg94-usr1"></span>         <span class="c-cyan">Usuario2</span> <span class="c-white" id="qg94-usr2"></span>
+                       <span class="c-cyan">Term1</span> <span class="c-white" id="qg94-term1"></span>             <span class="c-cyan">Term2</span> <span class="c-white" id="qg94-term2"></span>
+</pre>
+        </div>
+
+        <div id="pantalla-20" style="display: none;">
+<pre>
+<span class="c-cyan">0074 H288                       ARQUITEC. PLATAFORMA                      PT13 <span class="fecha-hoy"></span></span>
+<span class="c-cyan">0132 XMY5141                    MENU DE MANTENIMIENTO                     QM   <span class="hora-hoy"></span></span>
+
+            <span class="c-white">OPCION              DESCRIPCION _________       CAMPO A INFORMAR</span>
+              <span class="c-cyan">1                 Aplicaciones                           (O1)</span>
+              <span class="c-cyan">2                 Transacciones                          (O1)</span>
+              <span class="c-cyan">3                 Formatos                               (O1)</span>
+              <span class="c-cyan">4                 Preformatos                            (O1)</span>
+              <span class="c-cyan">5                 Errores y Avisos                       (O1)</span>
+              <span class="c-cyan">6                 Totales contables                      (O1)</span>
+              <span class="c-cyan">7                 Ayudas de Transacciones                (O1)</span>
+              <span class="c-cyan">8                 Terminales                             (O1)</span>
+              <span class="c-cyan">9                 Control del Sistema</span>
+             <span class="c-cyan">10                 Mantenimiento CICS</span>
+             <span class="c-cyan">11                 Formatos de salida de una TX           (O1)</span>
+             <span class="c-cyan">12                 Canales</span>
+             <span class="c-cyan">13                 Tabla de Cambio de Sesion</span>
+             <span class="c-cyan">14                 Otros Procesos</span>
+
+                         <span class="c-white">OPCION =</span> <input type="text" id="in-qm-opc" class="cmd-input in-2 c-green" maxlength="2" style="border-bottom: 1px solid #4dfa1a;" autocomplete="off">
+                      <span class="c-white">01 Código =</span> <input type="text" id="in-qm-cod" class="cmd-input in-8 c-green" maxlength="8" style="border-bottom: 1px solid #4dfa1a;" autocomplete="off">      <span class="c-cyan">("*" indica que empiece por)</span>
+                      <span class="c-white">02 Idioma =</span> <input type="text" id="in-qm-idioma" class="cmd-input in-1 c-green" maxlength="1" style="border-bottom: 1px solid #4dfa1a;" autocomplete="off">
+</pre>
+        </div>
+
+        <div id="pantalla-21" style="display: none;">
+<pre>
+<span class="c-cyan">0074 X639                       ARQUITEC. PLATAFORMA                      PT13 <span class="fecha-hoy"></span></span>
+<span class="c-cyan">2250 XMY5141                    MANTTO. DE TERMINALES                     QMWM <span class="hora-hoy"></span></span>
+
+ <span class="c-cyan">Terminal VTAM / CICS =</span> <span class="c-red" id="qm-term1"></span>        <span class="c-white">/</span> <span class="c-green" id="qm-term2"></span>                              <span class="c-green">NEW COPY</span>
+ <span class="c-cyan">Idioma Terminal .... = E       CASTELLANO             IDIOMA MNTO = E</span>
+ <span class="c-cyan">Tipo Terminal ..     = 22   TERM. TN32                Estado CICS = NFND</span>
+ <span class="c-cyan">Localizacion ......  = 6651                           USUARIO id. = </span>
+ <span class="c-cyan">Entidad/Centro Cont..= 0074 / 3452   CDMX INSURGENTES FEL</span>
+ <span class="c-cyan">Entidad/Centro Ubic..= 0074 / 3452   CDMX INSURGENTES FEL</span>
+ <span class="c-cyan">Terminal Impresora...=                                </span><span class="c-white">INDICADORES</span>
+ <span class="c-cyan">Numero para R.Ajenos = 00             </span><span class="c-white">Terminal Activo .... = </span><span class="c-green" id="qm-activo"></span><span class="c-cyan">        (S/N)</span>
+ <span class="c-cyan">Mensajes SICA / ???? = 0 / 9          Dispensador / Activo = N / N  (S/N)</span>
+ <span class="c-cyan">Version aplic. LOCAL =                Cajero Bloqueado ... =        (A/B/ )</span>
+ <span class="c-cyan">Fecha Operacion .... = 01/01/01       Terminal en Trace .. = N      (S/N)</span>
+ <span class="c-cyan">IP Asignada ........ =    0 .   0 .   0 .   0   Flujo Ligero =      ( /Z)</span>
+ <span class="c-white">______DATOS SISTEMA______             ______________SUSTITUCION______________</span>
+ <span class="c-cyan">Oficina        =                      Sustituye A .... =</span>
+ <span class="c-cyan">Modelo         =                      Sustituido POR . =</span>
+ <span class="c-cyan">Fecha Baja     = 01/01/01             Fecha y Hora ... =</span>
+</pre>
+        </div>
+
+
+        <div id="pantalla-26" style="display: none;">
+<pre>
+<span class="c-white">0074 M024                      DATOS DE CLIENTES                  PA24 <span class="fecha-hoy"></span></span>
+<span class="c-white">0180 XMX1234          CONSULTA DATOS BASICOS DE CLIENTE           PE27 <span class="hora-hoy"></span></span>
+
+
+      <span class="c-cyan">OPCION ==></span> <span class="c-white">_</span>    <span class="c-white">1=NUMERO CLIENTE  2=COD. DE FILIACION  3=CURP</span>
+                      <span class="c-white">4=RFC   5=CUENTA/TDC</span>
+
+      <span class="c-cyan">NUMERO DE CLIENTE  ==></span> <input type="text" id="in-pe27-num" class="cmd-input in-8 c-yellow" maxlength="8" style="border-bottom: 1px solid #ffff00;" autocomplete="off" autofocus>
+      <span class="c-cyan">COD. DE FILIACION  ==></span> <span class="c-white">________</span>
+      <span class="c-cyan">CURP               ==></span> <input type="text" id="in-pe27-curp" class="cmd-input in-18 c-yellow" maxlength="18" style="border-bottom: 1px solid #ffff00;" autocomplete="off">
+      <span class="c-cyan">RFC                ==></span> <input type="text" id="in-pe27-rfc" class="cmd-input in-15 c-yellow" maxlength="15" style="border-bottom: 1px solid #ffff00;" autocomplete="off">
+      <span class="c-cyan">CUENTA/TDC         ==></span> <input type="text" id="in-pe27-cta" class="cmd-input in-18 c-yellow" maxlength="16" style="border-bottom: 1px solid #ffff00;" autocomplete="off">
+
+<span class="c-white">IN INICIO F4 LIMPIA F10 MOVS F11 DTO. F12 DET.                     CL SALIR</span>
+</pre>
+        </div>
+
+        <div id="pantalla-27" style="display: none;">
+<pre>
+<span class="c-white">0074 M024                      DATOS DE CLIENTES                  PA24 <span class="fecha-hoy"></span></span>
+<span class="c-white">0180 XMX1234          CONSULTA DATOS BASICOS DE CLIENTE           PE27 <span class="hora-hoy"></span></span>
+<span class="c-white">PEA2000 CONSULTA TERMINADA</span>
+
+<span class="c-cyan">   NUM. CLIENTE: </span><span class="c-yellow" id="pe27-numcli"></span>
+<span class="c-cyan">   NOMBRE      : </span><span class="c-yellow" id="pe27-nombre"></span>
+<span class="c-cyan">   RFC         : </span><span class="c-yellow" id="pe27-rfc"></span>
+<span class="c-cyan">   CURP        : </span><span class="c-yellow" id="pe27-curp"></span>
+<span class="c-cyan">   FECHA NAC.  : </span><span class="c-yellow" id="pe27-fnac"></span>
+<span class="c-cyan">   DOMICILIO   : </span><span class="c-yellow" id="pe27-dom"></span>
+<span class="c-cyan">   TELEFONO    : </span><span class="c-yellow" id="pe27-tel"></span>
+<span class="c-cyan">   -------------------------------------------------------------------------</span>
+<span class="c-white">   SUCURSAL ORIGEN: </span><span class="c-cyan" id="pe27-suc"></span>
+<span class="c-cyan">   -------------------------------------------------------------------------</span>
+
+
+
+
+
+
+
+<span class="c-white">IN INICIO F4 LIMPIA F10 MOVS F11 DTO. F12 DET. F7 RETR F8 AVAN   CL SALIR</span>
+</pre>
+        </div>
+
+        <div id="pantalla-28" style="display: none;">
+<pre>
+<span class="c-white">0074 M024                      DATOS DE CLIENTES                  PA24 <span class="fecha-hoy"></span></span>
+<span class="c-white">0180 XMX1234          CONSULTA CUENTAS ASOCIADAS AL CLIENTE       PE28 <span class="hora-hoy"></span></span>
+<span class="c-white" id="pe28-msg"></span>
+
+      <span class="c-cyan">SELECCIONE CON "X" LA FORMA DE CONSULTA Y TECLEE EL DATO:</span>
+
+      <span class="c-cyan">[</span><input type="text" id="in-pe28-sel1" class="cmd-input in-1 c-yellow" maxlength="1" style="border-bottom: 1px solid #ffff00;" autocomplete="off" value="X"><span class="c-cyan">] NUMERO DE CLIENTE         ==></span> <input type="text" id="in-pe28-num" class="cmd-input in-8 c-yellow" maxlength="8" style="border-bottom: 1px solid #ffff00;" autocomplete="off">
+
+      <span class="c-cyan">[</span><input type="text" id="in-pe28-sel2" class="cmd-input in-1 c-yellow" maxlength="1" style="border-bottom: 1px solid #ffff00;" autocomplete="off"><span class="c-cyan">] CLAVES DE IDENTIFICACION  ==></span> <input type="text" id="in-pe28-cve" class="cmd-input in-18 c-yellow" maxlength="18" style="border-bottom: 1px solid #ffff00;" autocomplete="off" disabled>
+
+<span id="pe28-resultados-container" style="display: none;"><span class="c-cyan">   CLIENTE: </span><span class="c-yellow" id="pe28-cliente"></span>
+<span class="c-cyan">   -------------------------------------------------------------------------</span>
+<span class="c-white">    E C T CUENTA     S  SIT    PROD    S    S_DISPONIBLE   DIV    N. COMER</span>
+<span class="c-cyan">   -------------------------------------------------------------------------</span>
+<span id="pe28-resultados"></span></span><span id="pe28-espacio-vacio">
+
+
+
+
+
+
+
+
+
+</span>
+<span class="c-white" id="pe28-footer">IN CONSUL F4 LIMPIA                                                 CL SALIR</span>
+</pre>
+        </div>
+
+
+        <div class="oia-bar">
+            <div class="oia-left">
+                <span class="oia-ma">MA</span>
+                <span id="oia-a">a</span>
+            </div>
+            <span id="oia-indicador">23/022</span>
+        </div>
+    </div>
+
+    <script>
+        // ================= BASE DE DATOS LOCAL MOCK (COLABORADORES - BLOQUEADA) =================
+        const dbUsuarios = [
+            { 
+                userid: "XMD7099", nombre: "ESQUIVEL ARCHUNDIA", ap: "", am: "", nomina: "001122334", ugesto: "100123",
+                qsme_puesto: "0500   EJECUTIVO JR", qsme_crasig: "1234   SUCURSAL PRUEBA", qsme_motivo: "V  VACACIONES", qsme_fini: "20170410", qsme_ffin: "20170412", qsme_entemp: "SI",
+                qg49_cr_rh: "1234", qg49_perf_rh: "0100", qg49_cr_seg: "1234", qg49_perf_seg: "0100", qg49_est_rh: "(BAJA)", qg49_est_seg: "(BLOQUEADO)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "EJECUTIVO JR", qsce_ptipo: "0500", qsce_centro: "1234", qsce_fini: "2010-01-01", qsce_ffin: "2017-04-12", qsce_fmov: "2017-04-10", qsce_perf: "100        EJECUTIVO JR", qsce_est: "B           (Baja)",
+                sun_temp: "REVOKE DATE=NONE     RESUME DATE=NONE\nLAST-ACCESS=17.100/07:46:26\nCLASS AUTHORIZATIONS=NONE\nINSTALLATION-DATA=BLOQ. TEMPORAL 2017-04-10 - 2017-04-12\nNO-MODEL-NAME\nLOGON ALLOWED     (DAYS)          (TIME)\n---------------------------------------------\nSUN.                           23:59 - 00:01\nGROUP=ALTPR2    AUTH=USE       CONNECT-OWNER=ALTPR2     CONNECT-DATE=11.004\n    CONNECTS=26,594  UACC=NONE     LAST-CONNECT=17.100/07:46:26\n    CONNECT ATTRIBUTES=NONE\n    REVOKE DATE=NONE   RESUME DATE=NONE\nSECURITY-LEVEL=NONE SPECIFIED\nCATEGORY-AUTHORIZATION\nNONE SPECIFIED\nSECURITY-LABEL=NONE SPECIFIED\n"
+            },
+            { 
+                userid: "XMY5141", nombre: "FIGUEROA GONZALEZ AD", ap: "", am: "", nomina: "004455667", ugesto: "100456",
+                qsme_puesto: "0600   CAJERO PRINCIPAL", qsme_crasig: "0043   PLAZA ORIENTE", qsme_motivo: "F  FORMACION", qsme_fini: "20231015", qsme_ffin: "20231020", qsme_entemp: "SI",
+                qg49_cr_rh: "0043", qg49_perf_rh: "0200", qg49_cr_seg: "0043", qg49_perf_seg: "0200", qg49_est_rh: "(VIGENTE)", qg49_est_seg: "(VIGENTE)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "CAJERO PRINCIPAL", qsce_ptipo: "0600", qsce_centro: "0043", qsce_fini: "2021-08-10", qsce_ffin: "2080-12-31", qsce_fmov: "2023-10-15", qsce_perf: "200        CAJERO PRINCIPAL", qsce_est: "V           (Vigente)",
+                sun_temp: "REVOKE DATE=NONE     RESUME DATE=NONE\nLAST-ACCESS=23.158/13:47:58\nCLASS AUTHORIZATIONS=NONE\nINSTALLATION-DATA=01-0043-PLAZA ORIENTE            BLOQUEO FORM\n                  ACI:N CANALIZAR CON TERRITORIAL DE FORMACION W0100\n                  255299\nNO-MODEL-NAME\nLOGON ALLOWED     (DAYS)          (TIME)\n---------------------------------------------\nANYDAY                            ANYTIME\nGROUP=ALTPR4    AUTH=USE       CONNECT-OWNER=ALTPR4     CONNECT-DATE=21.156\n    CONNECTS=18,378  UACC=NONE     LAST-CONNECT=23.158/13:47:58\n    CONNECT ATTRIBUTES=NONE\n    REVOKE DATE=NONE   RESUME DATE=NONE\nSECURITY-LEVEL=NONE SPECIFIED\nCATEGORY-AUTHORIZATION\nNONE SPECIFIED\nSECURITY-LABEL=NONE SPECIFIED\n"
+            },
+            { 
+                userid: "MI10402", nombre: "SALVADOR GABRIEL", ap: "MORALES", am: "PEREZ", nomina: "009850897", ugesto: "100234",
+                qsme_puesto: "0728   EJE BANCA PERSONAL", qsme_crasig: "6534   TOLUCA CENTRO", qsme_motivo: "R  ROTACION (BAJA) (B-L)", qsme_fini: "20211122", qsme_ffin: "20211126", qsme_entemp: "SI",
+                qg49_cr_rh: "6534", qg49_perf_rh: "0728", qg49_cr_seg: "6534", qg49_perf_seg: "0728", qg49_est_rh: "(VIGENTE)", qg49_est_seg: "(VIGENTE)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "EJE BANCA PERSONAL", qsce_ptipo: "0728", qsce_centro: "6534", qsce_fini: "2021-01-01", qsce_ffin: "2080-12-31", qsce_fmov: "2021-01-01", qsce_perf: "728        EJE BANCA PERSONAL", qsce_est: "V           (Vigente/Baja)",
+                sun_temp: "REVOKE DATE=NONE     RESUME DATE=NONE\nLAST-ACCESS=22.345/09:12:34\nCLASS AUTHORIZATIONS=NONE\nINSTALLATION-DATA=ROTACION PUESTO TOLUCA\nNO-MODEL-NAME\nLOGON ALLOWED     (DAYS)          (TIME)\n---------------------------------------------\nANYDAY                            ANYTIME\nGROUP=ALTPR4    AUTH=USE       CONNECT-OWNER=ALTPR4     CONNECT-DATE=21.156\n    CONNECTS=18,378  UACC=NONE     LAST-CONNECT=22.345/09:12:34\n    CONNECT ATTRIBUTES=NONE\n    REVOKE DATE=NONE   RESUME DATE=NONE\nSECURITY-LEVEL=NONE SPECIFIED\nCATEGORY-AUTHORIZATION\nNONE SPECIFIED\nSECURITY-LABEL=NONE SPECIFIED\n"
+            },
+            { 
+                userid: "TEST008", "nombre": "JUAN", ap: "PEREZ", am: "FLORES", nomina: "008844556", ugesto: "200345",
+                qsme_puesto: "0444   JEFE CAJEROS", qsme_crasig: "4444   SUCURSAL OESTE", qsme_motivo: "I  INCAPACIDAD", qsme_fini: "20240101", qsme_ffin: "20240130", qsme_entemp: "SI",
+                qg49_cr_rh: "4444", qg49_perf_rh: "0444", qg49_cr_seg: "4444", qg49_perf_seg: "0444", qg49_est_rh: "(INCAPACIDAD)", qg49_est_seg: "(INCAPACIDAD)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "JEFE CAJEROS", qsce_ptipo: "0444", qsce_centro: "4444", qsce_fini: "2020-05-10", qsce_ffin: "2080-12-31", qsce_fmov: "2023-01-15", qsce_perf: "444        JEFE CAJEROS", qsce_est: "V           (Vigente/Baja)",
+                sun_temp: "REVOKE DATE=NONE     RESUME DATE=NONE\nLAST-ACCESS=24.001/08:00:00\nCLASS AUTHORIZATIONS=NONE\nINSTALLATION-DATA=BLOQUEO POR INCAPACIDAD MEDICA\nNO-MODEL-NAME\nLOGON ALLOWED     (DAYS)          (TIME)\n---------------------------------------------\nANYDAY                            ANYTIME\nGROUP=ALTPR4    AUTH=USE       CONNECT-OWNER=ALTPR4     CONNECT-DATE=21.156\n    CONNECTS=18,378  UACC=NONE     LAST-CONNECT=24.001/08:00:00\n    CONNECT ATTRIBUTES=NONE\n    REVOKE DATE=NONE   RESUME DATE=NONE\nSECURITY-LEVEL=NONE SPECIFIED\nCATEGORY-AUTHORIZATION\nNONE SPECIFIED\nSECURITY-LABEL=NONE SPECIFIED\n"
+            },
+            { 
+                userid: "MI08736", nombre: "RAMON", ap: "TORRES", am: "CONTRERAS", nomina: "009834156", ugesto: "300456",
+                qsme_puesto: "TMP1", qsme_crasig: "1245   SANTA ANA FCO.", qsme_motivo: "", qsme_fini: "20210923", qsme_ffin: "20801231", qsme_entemp: "NO",
+                qg49_cr_rh: "1245", qg49_perf_rh: "TMP1", qg49_cr_seg: "1245", qg49_perf_seg: "TMP1", qg49_est_rh: "(VIGENTE)", qg49_est_seg: "(VIGENTE)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "PUESTO TEMPORAL 1", qsce_ptipo: "TMP1", qsce_centro: "1245", qsce_fini: "2021-09-23", qsce_ffin: "2080-12-31", qsce_fmov: "2021-09-23", qsce_perf: "TMP        PUESTO TEMPORAL 1", qsce_est: "V           (Vigente/Baja)",
+                sun_temp: "NO EXISTEN TEMPORALIDADES ACTIVAS PARA ESTE USUARIO.\n\n"
+            },
+            {
+                userid: "MI06335", nombre: "RICARDO TONALLI", ap: "MENDEZ", am: "FUENTES", nomina: "009775466", ugesto: "107952",
+                qsme_puesto: "0728   EJE BANCA PERSONAL", qsme_crasig: "5134   SUCURSAL CENTRAL", qsme_motivo: "", qsme_fini: "", qsme_ffin: "", qsme_entemp: "NO",
+                qg49_cr_rh: "5134", qg49_perf_rh: "0728", qg49_cr_seg: "5134", qg49_perf_seg: "0728", qg49_est_rh: "(VIGENTE)", qg49_est_seg: "(VIGENTE)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "EJE BANCA PERSONAL", qsce_ptipo: "0728", qsce_centro: "5134", qsce_fini: "2025-07-11", qsce_ffin: "2080-12-31", qsce_fmov: "2025-07-10", qsce_perf: "728        EJE BANCA PERSONAL", qsce_est: "V           (Vigente/Baja)",
+                sun_temp: "NO EXISTEN TEMPORALIDADES ACTIVAS PARA ESTE USUARIO.\n\n"
+            },
+            { 
+                userid: "MB72120", nombre: "GIOVANNI", ap: "ACOSTA", am: "MARTINEZ", nomina: "007788990", ugesto: "400567",
+                qsme_puesto: "0281   DIRECTOR DE SUCURSAL", qsme_crasig: "0657   SUCURSAL CENTRAL", qsme_motivo: "", qsme_fini: "", qsme_ffin: "", qsme_entemp: "NO",
+                qg49_cr_rh: "0657", qg49_perf_rh: "0281", qg49_cr_seg: "0657", qg49_perf_seg: "0281", qg49_est_rh: "(VIGENTE)", qg49_est_seg: "(VIGENTE)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "DIRECTOR DE SUCURSAL", qsce_ptipo: "0281", qsce_centro: "0657", qsce_fini: "2019-03-01", qsce_ffin: "2080-12-31", qsce_fmov: "2019-03-01", qsce_perf: "281        DIRECTOR DE SUCURSAL", qsce_est: "V           (Vigente/Baja)",
+                sun_temp: "NO EXISTEN TEMPORALIDADES ACTIVAS PARA ESTE USUARIO.\n\n"
+            },
+            { 
+                userid: "TEST006", nombre: "CARLOS", ap: "RUIZ", am: "SANCHEZ", nomina: "006622334", ugesto: "500678",
+                qsme_puesto: "0222   CAJERO", qsme_crasig: "2222   SUCURSAL SUR", qsme_motivo: "", qsme_fini: "", qsme_ffin: "", qsme_entemp: "NO",
+                qg49_cr_rh: "2222", qg49_perf_rh: "0222", qg49_cr_seg: "2222", qg49_perf_seg: "0222", qg49_est_rh: "(VIGENTE)", qg49_est_seg: "(BLOQUEADO)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "CAJERO", qsce_ptipo: "0222", qsce_centro: "2222", qsce_fini: "2020-01-01", qsce_ffin: "2080-12-31", qsce_fmov: "2020-01-01", qsce_perf: "222        CAJERO", qsce_est: "V           (Vigente)",
+                sun_temp: "NO EXISTEN TEMPORALIDADES ACTIVAS PARA ESTE USUARIO.\n\n"
+            },
+            { 
+                userid: "TEST007", nombre: "ANA PAULA", ap: "GOMEZ", am: "", nomina: "007733445", ugesto: "600789",
+                qsme_puesto: "0333   DIRECTOR SUCURSAL", qsme_crasig: "3333   SUCURSAL ESTE", qsme_motivo: "", qsme_fini: "", qsme_ffin: "", qsme_entemp: "NO",
+                qg49_cr_rh: "3333", qg49_perf_rh: "0333", qg49_cr_seg: "3333", qg49_perf_seg: "0333", qg49_est_rh: "(VIGENTE)", qg49_est_seg: "(VIGENTE)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "DIRECTOR SUCURSAL", qsce_ptipo: "0333", qsce_centro: "3333", qsce_fini: "2018-06-15", qsce_ffin: "2080-12-31", qsce_fmov: "2018-06-15", qsce_perf: "333        DIRECTOR SUCURSAL", qsce_est: "V           (Vigente)",
+                sun_temp: "NO EXISTEN TEMPORALIDADES ACTIVAS PARA ESTE USUARIO.\n\n"
+            },
+            { 
+                userid: "TEST009", nombre: "LAURA", ap: "MARTINEZ", am: "DIAZ", nomina: "009955667", ugesto: "700890",
+                qsme_puesto: "0555   EJECUTIVO PYME", qsme_crasig: "5555   SUCURSAL CENTRO", qsme_motivo: "", qsme_fini: "", qsme_ffin: "", qsme_entemp: "NO",
+                qg49_cr_rh: "5555", qg49_perf_rh: "0555", qg49_cr_seg: "5555", qg49_perf_seg: "0555", qg49_est_rh: "(VIGENTE)", qg49_est_seg: "(VIGENTE)",
+                qsce_entidad: "0074        GFP BBV", qsce_puesto: "EJECUTIVO PYME", qsce_ptipo: "0555", qsce_centro: "5555", qsce_fini: "2022-02-20", qsce_ffin: "2080-12-31", qsce_fmov: "2022-02-20", qsce_perf: "555        EJECUTIVO PYME", qsce_est: "V           (Vigente)",
+                sun_temp: "NO EXISTEN TEMPORALIDADES ACTIVAS PARA ESTE USUARIO.\n\n"
+            }
+        ];
+
+        const dbSucursales = [
+            { cr: "4684", est: "ABIERTA", fapert: "2025-07-31-07.50", fcierre: "2025-07-30-20.50", u1: "MI21548", t1: "DJ24", u2: "MB26777", t2: "DJ22" },
+            { cr: "6534", est: "ABIERTA", fapert: "2025-08-01-08.00", fcierre: "2025-07-31-20.00", u1: "MI10402", t1: "FB82", u2: "MB72120", t2: "FB83" },
+            { cr: "0043", est: "CERRADA", fapert: "2025-07-31-07.45", fcierre: "2025-07-31-18.00", u1: "MI06335", t1: "AB12", u2: "TEST008", t2: "AB13" }
+        ];
+
+        const dbTerminales = [
+            { term: "FB82", activo: "S" },
+            { term: "DJ24", activo: "N" },
+            { term: "AB12", activo: "S" }
+        ];
+
+        // ================= BASE DE DATOS CLIENTES (MOCK DB PARA PE27 y PE28) =================
+        const dbClientes = [
+            {
+                numcli: "24673327", rfc: "LABH381206", curp: "LABH381206ABCDEF00", fnac: "19381206", nombre: "LAUREL BRAMBILA",
+                dom: "AV DE LOS MAESTROS 450", tel: "3331234567", suc: "0657 SUCURSAL CENTRAL",
+                cuentas: [
+                    { ent: "0074", cr: "0657", cta: "0016422891", tdc: "4152313388771122", dcv: "1", sit: "A", prod: "4012", s: "A", sdisp: "     500.00", div: "MXP", nomcom: "LIBRETON BASICO" },
+                    { ent: "0074", cr: "0657", cta: "0449557670", tdc: "4152313388773344", dcv: "0", sit: "C", prod: "4010", s: "C", sdisp: "       0.00", div: "MXP", nomcom: "CUENTA NOMINA" },
+                    { ent: "0074", cr: "0657", cta: "1485671569", tdc: "", dcv: "1", sit: "C", prod: "4001", s: "A", sdisp: "       0.00", div: "MXP", nomcom: "META AHORRO" },
+                    { ent: "0074", cr: "0657", cta: "2827170138", tdc: "", dcv: "3", sit: "A", prod: "4001", s: "C", sdisp: "  12,450.00", div: "MXP", nomcom: "LIBRETON BASICO" },
+                    { ent: "0074", cr: "0657", cta: "2885973955", tdc: "", dcv: "2", sit: "A", prod: "4001", s: "A", sdisp: "   1,200.00", div: "MXP", nomcom: "LIBRETON BASICO" }
+                ]
+            },
+            {
+                numcli: "10020030", rfc: "BACE850101XYZ", curp: "BACE850101HDFXYZ01", fnac: "19850101", nombre: "BARRERA CASTELLANOS EDUARDO",
+                dom: "AV INSURGENTES SUR 123 COL JUAREZ", tel: "5512345678", suc: "0657 SUCURSAL CENTRAL",
+                cuentas: [
+                    { ent: "0074", cr: "0657", cta: "1234567890", tdc: "4152310000111122", dcv: "1", sit: "A", prod: "4012", s: "A", sdisp: "  24,500.00", div: "MXP", nomcom: "LIBRETON BASICO" },
+                    { ent: "0074", cr: "0657", cta: "0987654321", tdc: "4152310000333344", dcv: "2", sit: "C", prod: "4001", s: "C", sdisp: "       0.00", div: "MXP", nomcom: "CUENTA NOMINA" }
+                ]
+            },
+            {
+                numcli: "20030040", rfc: "MAMM901212ABC", curp: "MAMM901212MDFABC02", fnac: "19901212", nombre: "MACIAS MARTINEZ MANUEL",
+                dom: "CALLE DE LA ROSA 45 COL CENTRO", tel: "5598765432", suc: "1234 SUCURSAL PRUEBA",
+                cuentas: [
+                    { ent: "0074", cr: "1234", cta: "5555666677", tdc: "4152310000555566", dcv: "5", sit: "A", prod: "4010", s: "A", sdisp: " 150,000.00", div: "MXP", nomcom: "META AHORRO" }
+                ]
+            },
+            {
+                numcli: "30040050", rfc: "PERJ820515QWE", curp: "PERJ820515HDFQWE03", fnac: "19820515", nombre: "PEREZ RAMIREZ JUAN",
+                dom: "AV REVOLUCION 789 COL SAN ANGEL", tel: "5587654321", suc: "0043 PLAZA ORIENTE",
+                cuentas: [
+                    { ent: "0074", cr: "0043", cta: "1122334455", tdc: "4152310000777788", dcv: "8", sit: "A", prod: "4001", s: "A", sdisp: "   8,300.00", div: "MXP", nomcom: "LIBRETON PREMIUM" }
+                ]
+            },
+            {
+                numcli: "40050060", rfc: "LOMC750820RTY", curp: "LOMC750820MDFRTY04", fnac: "19750820", nombre: "LOPEZ MARTINEZ CARMEN",
+                dom: "PASEO DE LA REFORMA 1010 COL LOMAS", tel: "5523456789", suc: "5134 SUCURSAL NORTE",
+                cuentas: [
+                    { ent: "0074", cr: "5134", cta: "9988776655", tdc: "4152310000999900", dcv: "4", sit: "A", prod: "4012", s: "A", sdisp: " 310,000.00", div: "MXP", nomcom: "CUENTA PATRIMONIAL" },
+                    { ent: "0074", cr: "5134", cta: "5544332211", tdc: "", dcv: "7", sit: "A", prod: "4010", s: "A", sdisp: "  50,000.00", div: "MXP", nomcom: "INVERSION CRECIENTE" }
+                ]
+            },
+            {
+                numcli: "50060070", rfc: "GARS881111UIO", curp: "GARS881111HDFUIO05", fnac: "19881111", nombre: "GARCIA SANCHEZ RAUL",
+                dom: "CALZADA DE TLALPAN 2020 COL PORTALES", tel: "5534567890", suc: "0657 SUCURSAL CENTRAL",
+                cuentas: [
+                    { ent: "0074", cr: "0657", cta: "2233445566", tdc: "4152310000121212", dcv: "9", sit: "A", prod: "4001", s: "A", sdisp: "   4,500.00", div: "MXP", nomcom: "LIBRETON BASICO" }
+                ]
+            },
+            {
+                numcli: "60070080", rfc: "FERV950303PAS", curp: "FERV950303MDFPAS06", fnac: "19950303", nombre: "FERNANDEZ VALDEZ VERONICA",
+                dom: "AV UNIVERSIDAD 3030 COL COPILCO", tel: "5545678901", suc: "1234 SUCURSAL PRUEBA",
+                cuentas: [
+                    { ent: "0074", cr: "1234", cta: "7788990011", tdc: "4152310000343434", dcv: "3", sit: "C", prod: "4012", s: "C", sdisp: "       0.00", div: "MXP", nomcom: "CUENTA JOVEN" }
+                ]
+            },
+            {
+                numcli: "70080090", rfc: "MART600909DFG", curp: "MART600909HDFDFG07", fnac: "19600909", nombre: "MARTINEZ TORRES TOMAS",
+                dom: "EJE CENTRAL LÁZARO CÁRDENAS 4040", tel: "5556789012", suc: "0043 PLAZA ORIENTE",
+                cuentas: [
+                    { ent: "0074", cr: "0043", cta: "3344556677", tdc: "4152310000565656", dcv: "6", sit: "A", prod: "4010", s: "A", sdisp: "  75,000.00", div: "MXP", nomcom: "PENSIONADOS" }
+                ]
+            },
+            {
+                numcli: "80090100", rfc: "RODL850707HJK", curp: "RODL850707MDFHJK08", fnac: "19850707", nombre: "RODRIGUEZ LOPEZ LILIANA",
+                dom: "AV PATRIOTISMO 5050 COL MIXCOAC", tel: "5567890123", suc: "5134 SUCURSAL NORTE",
+                cuentas: [
+                    { ent: "0074", cr: "5134", cta: "6677889900", tdc: "4152310000787878", dcv: "2", sit: "A", prod: "4001", s: "A", sdisp: "  12,800.00", div: "MXP", nomcom: "CUENTA MUJER" }
+                ]
+            },
+            {
+                numcli: "90100110", rfc: "SANM701010LZX", curp: "SANM701010HDFLZX09", fnac: "19701010", nombre: "SANCHEZ MUÑOZ MIGUEL",
+                dom: "PERIFERICO SUR 6060 COL PEDREGAL", tel: "5578901234", suc: "0657 SUCURSAL CENTRAL",
+                cuentas: [
+                    { ent: "0074", cr: "0657", cta: "4455667788", tdc: "4152310000909090", dcv: "4", sit: "A", prod: "4012", s: "A", sdisp: " 540,000.00", div: "MXP", nomcom: "INVERSION EMPRESARIAL" },
+                    { ent: "0074", cr: "0657", cta: "2211009988", tdc: "", dcv: "9", sit: "A", prod: "4010", s: "A", sdisp: " 100,000.00", div: "MXP", nomcom: "FONDO DE AHORRO" }
+                ]
+            }
+        ];
+
+        // VARIABLES DE CONTROL
+        let pantallaActual = 0;
+        let subEstado = 0; 
+        let queryRealizada = ""; 
+        let ispfHistory = [];
+        let tempUserQSCI = null; 
+
+        const oiaIndicador = document.getElementById('oia-indicador');
+
+        // RELOJ Y FECHAS DINÁMICAS
+        function updateTimers() {
+            const hoy = new Date();
+            const fechaStr = `${String(hoy.getDate()).padStart(2,'0')}/${String(hoy.getMonth()+1).padStart(2,'0')}/${String(hoy.getFullYear()).slice(2)}`;
+            const horaStr = hoy.toLocaleTimeString('en-US', {hour12: false});
+            document.querySelectorAll('.fecha-hoy').forEach(el => el.innerText = fechaStr);
+            document.querySelectorAll('.hora-hoy').forEach(el => el.innerText = horaStr);
+        }
+        setInterval(updateTimers, 1000); updateTimers();
+
+        function sanitize(input) { return input.replace(/[^a-zA-Z0-9 ]/g, '').trim().toUpperCase(); }
+        function buscarUsuario(userid) { return dbUsuarios.find(u => u.userid === userid.toUpperCase()); }
+
+        window.enfocarInputActivo = function() {
+            if (pantallaActual === 0) document.getElementById('in-p0').focus();
+            if (pantallaActual === 1) document.getElementById('in-user').focus();
+            if (pantallaActual === 2 && !document.activeElement.classList.contains('opt-p2')) document.querySelector('.opt-p2').focus();
+            if (pantallaActual === 3 && subEstado === 0 && !document.activeElement.classList.contains('opt-p3')) document.getElementById('in-tsox1').focus();
+            if (pantallaActual === 4) document.getElementById('in-p4').focus();
+            if (pantallaActual === 5) document.getElementById('in-p5').focus();
+            if (pantallaActual === 6) document.getElementById('in-p6').focus();
+            if (pantallaActual === 7) document.getElementById('in-p7').focus();
+            if (pantallaActual === 8) document.getElementById('in-p8').focus();
+            if (pantallaActual === 10) document.getElementById('in-p10').focus();
+            if (pantallaActual === 11 && document.activeElement !== document.getElementById('in-cics-pass')) document.getElementById('in-cics-user').focus();
+            if (pantallaActual === 12) document.getElementById('in-p12').focus();
+            if (pantallaActual === 13) document.getElementById('in-qg49-user').focus();
+            if (pantallaActual === 14) document.getElementById('in-qsme-user').focus();
+            if (pantallaActual === 16) document.getElementById('in-qsci-user').focus();
+            if (pantallaActual === 17) document.getElementById('in-qsci-sel').focus();
+            if (pantallaActual === 19) document.getElementById('in-qg94-cr').focus();
+            if (pantallaActual === 20) document.getElementById('in-qm-opc').focus();
+            if (pantallaActual === 26) document.getElementById('in-pe27-num').focus();
+            if (pantallaActual === 28) document.getElementById('in-pe28-sel1').focus();
+        };
+
+        function updateIspfHistory() {
+            let html = "";
+            for(let i=0; i<7; i++) {
+                if(ispfHistory[i]) html += `<span class="c-yellow">=></span> <span class="c-cyan">${ispfHistory[i]}</span>\n`;
+                else html += `<span class="c-yellow">=></span>\n`;
+            }
+            document.getElementById('ispf-history').innerHTML = html;
+            const p7Hist = document.getElementById('ispf-history-p7');
+            if (p7Hist) p7Hist.innerHTML = html;
+        }
+
+        // ================== TECLADO Y NAVEGACIÓN ==================
+        document.addEventListener('keydown', function(e) {
+            
+            // F8 / PageDown
+            if (e.key === 'F8' || e.key === 'PageDown') {
+                e.preventDefault();
+                if (pantallaActual === 2) {
+                    document.getElementById('pantalla-2').style.display = 'none';
+                    document.getElementById('pantalla-3').style.display = 'block';
+                    pantallaActual = 3; oiaIndicador.innerText = "12/002"; document.getElementById('in-tsox1').focus();
+                }
+            }
+
+            // F2 (Salto de QSCI a QSCE)
+            if (e.key === 'F2') {
+                e.preventDefault();
+                if (pantallaActual === 17) {
+                    const sel = sanitize(document.getElementById('in-qsci-sel').value);
+                    if (sel === 'S' && tempUserQSCI) {
+                        document.getElementById('qsce-nomina').innerText = tempUserQSCI.nomina.padEnd(20, ' ');
+                        document.getElementById('qsce-nombre').innerText = (tempUserQSCI.nombre + " " + (tempUserQSCI.ap||"") + " " + (tempUserQSCI.am||"")).padEnd(40, ' ');
+                        document.getElementById('qsce-usr').innerText = tempUserQSCI.userid.padEnd(20, ' ');
+                        document.getElementById('qsce-entidad').innerText = tempUserQSCI.qsce_entidad;
+                        document.getElementById('qsce-puesto').innerText = tempUserQSCI.qsce_puesto;
+                        document.getElementById('qsce-ptipo').innerText = tempUserQSCI.qsce_ptipo;
+                        document.getElementById('qsce-centro').innerText = tempUserQSCI.qsce_centro;
+                        document.getElementById('qsce-fini').innerText = tempUserQSCI.qsce_fini;
+                        document.getElementById('qsce-ffin').innerText = tempUserQSCI.qsce_ffin;
+                        document.getElementById('qsce-fmov').innerText = tempUserQSCI.qsce_fmov;
+                        document.getElementById('qsce-perf').innerText = tempUserQSCI.qsce_perf;
+                        document.getElementById('qsce-est').innerText = tempUserQSCI.qsce_est;
+
+                        document.getElementById('pantalla-17').style.display = 'none';
+                        document.getElementById('pantalla-18').style.display = 'block';
+                        pantallaActual = 18; oiaIndicador.innerText = "04/026";
+                    }
+                }
+            }
+
+            // F3 / F4 (Regreso Rápido Transacciones CICS)
+            if (e.key === 'F4' || e.key === 'F3') {
+                e.preventDefault();
+                if (pantallaActual >= 13 && pantallaActual <= 28) {
+                    // Si estamos en PE28 y tiene resultados mostrados, F4 solo limpia la pantalla
+                    if (pantallaActual === 28 && document.getElementById('pe28-resultados-container').style.display === 'block') {
+                        document.getElementById('pe28-resultados-container').style.display = 'none';
+                        document.getElementById('pe28-espacio-vacio').style.display = 'block';
+                        document.getElementById('pe28-msg').innerText = "";
+                        document.getElementById('pe28-footer').innerText = "IN CONSUL F4 LIMPIA                                                 CL SALIR";
+                        document.getElementById('in-pe28-sel1').value = 'X';
+                        document.getElementById('in-pe28-sel2').value = '';
+                        document.getElementById('in-pe28-num').value = '';
+                        document.getElementById('in-pe28-cve').value = '';
+                        document.getElementById('in-pe28-num').focus();
+                    } else {
+                        document.getElementById(`pantalla-${pantallaActual}`).style.display = 'none';
+                        document.getElementById(`pantalla-12`).style.display = 'block';
+                        pantallaActual = 12; oiaIndicador.innerText = "01/005"; 
+                        document.getElementById('in-p12').value = ''; document.getElementById('in-p12').focus();
+                    }
+                }
+            }
+
+            // ESC / PAUSE (Salida a Menú)
+            if (e.key === 'Escape' || e.key === 'Pause') {
+                e.preventDefault();
+                if (pantallaActual === 9) { 
+                    document.getElementById(`pantalla-9`).style.display = 'none'; document.getElementById(`pantalla-10`).style.display = 'block';
+                    pantallaActual = 10; oiaIndicador.innerText = "01/005"; document.getElementById('in-p10').focus();
+                }
+                else if (pantallaActual >= 13 && pantallaActual <= 28) {
+                    document.getElementById(`pantalla-${pantallaActual}`).style.display = 'none';
+                    document.getElementById(`pantalla-12`).style.display = 'block';
+                    pantallaActual = 12; oiaIndicador.innerText = "01/005"; 
+                    document.getElementById('in-p12').value = ''; document.getElementById('in-p12').focus();
+                }
+            }
+            
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                procesarPantalla();
+            }
+        });
+
+        // ================== LÓGICA CENTRAL ==================
+        function procesarPantalla() {
+            
+            // ====================== FLUJO P0 (INICIO) ======================
+            if (pantallaActual === 0) {
+                const cmd = sanitize(document.getElementById('in-p0').value);
+                if (cmd === 'E') {
+                    document.getElementById('pantalla-0').style.display = 'none'; document.getElementById('pantalla-1').style.display = 'block';
+                    pantallaActual = 1; oiaIndicador.innerText = "20/065"; document.getElementById('in-user').focus();
+                } else if (cmd === 'A') {
+                    document.getElementById('pantalla-0').style.display = 'none'; document.getElementById('pantalla-9').style.display = 'block';
+                    pantallaActual = 9; oiaIndicador.innerText = "01/001";
+                } else {
+                    alert("TRANSACCION NO VALIDA. Ingresa E o A."); document.getElementById('in-p0').value = '';
+                }
+            }
+            
+            // ====================== FLUJO A (CICS / ALTAMIRA) ======================
+            else if (pantallaActual === 10) {
+                const cmd = sanitize(document.getElementById('in-p10').value);
+                if (cmd === 'CESN') {
+                    document.getElementById('pantalla-10').style.display = 'none'; document.getElementById('pantalla-11').style.display = 'block';
+                    pantallaActual = 11; oiaIndicador.innerText = "10/026"; document.getElementById('in-cics-user').focus();
+                }
+            }
+            else if (pantallaActual === 11) {
+                if (sanitize(document.getElementById('in-cics-user').value) === '11112222' && sanitize(document.getElementById('in-cics-pass').value) === 'ATC2024') {
+                    document.getElementById('pantalla-11').style.display = 'none'; document.getElementById('pantalla-12').style.display = 'block';
+                    pantallaActual = 12; oiaIndicador.innerText = "01/005"; document.getElementById('in-p12').focus();
+                } else {
+                    document.getElementById('cics-msg').innerText = "DFHCE3520 Please type your userid.";
+                    document.getElementById('in-cics-user').value = ''; document.getElementById('in-cics-pass').value = ''; document.getElementById('in-cics-user').focus();
+                }
+            }
+            // ENRUTADOR DE TRANSACCIONES CICS
+            else if (pantallaActual === 12) {
+                const cmd = sanitize(document.getElementById('in-p12').value);
+                if (cmd === 'QG49') {
+                    document.getElementById('pantalla-12').style.display = 'none'; document.getElementById('pantalla-13').style.display = 'block';
+                    pantallaActual = 13; document.getElementById('in-qg49-user').value = ''; document.getElementById('in-qg49-user').focus();
+                } 
+                else if (cmd === 'QSME') {
+                    document.getElementById('pantalla-12').style.display = 'none'; document.getElementById('pantalla-14').style.display = 'block';
+                    pantallaActual = 14; document.getElementById('in-qsme-user').value = ''; document.getElementById('in-qsme-user').focus();
+                }
+                else if (cmd === 'QSCI') {
+                    document.getElementById('pantalla-12').style.display = 'none'; document.getElementById('pantalla-16').style.display = 'block';
+                    pantallaActual = 16; document.getElementById('in-qsci-user').value = ''; document.getElementById('in-qsci-user').focus();
+                }
+                else if (cmd === 'QG94') {
+                    document.getElementById('pantalla-12').style.display = 'none'; document.getElementById('pantalla-19').style.display = 'block';
+                    pantallaActual = 19; document.getElementById('in-qg94-cr').value = ''; document.getElementById('in-qg94-cr').focus();
+                }
+                else if (cmd === 'QM') {
+                    document.getElementById('pantalla-12').style.display = 'none'; document.getElementById('pantalla-20').style.display = 'block';
+                    pantallaActual = 20; document.getElementById('in-qm-opc').value = ''; document.getElementById('in-qm-cod').value = ''; document.getElementById('in-qm-opc').focus();
+                }
+                else if (cmd === 'PE27') {
+                    document.getElementById('pantalla-12').style.display = 'none'; document.getElementById('pantalla-26').style.display = 'block';
+                    pantallaActual = 26; 
+                    document.getElementById('in-pe27-num').value = ''; document.getElementById('in-pe27-curp').value = ''; 
+                    document.getElementById('in-pe27-rfc').value = ''; document.getElementById('in-pe27-cta').value = ''; 
+                    document.getElementById('in-pe27-num').focus();
+                } 
+                else if (cmd === 'PE28') {
+                    document.getElementById('pantalla-12').style.display = 'none'; document.getElementById('pantalla-28').style.display = 'block';
+                    pantallaActual = 28; 
+                    document.getElementById('in-pe28-sel1').value = 'X'; document.getElementById('in-pe28-sel2').value = '';
+                    document.getElementById('in-pe28-num').value = ''; document.getElementById('in-pe28-cve').value = '';
+                    document.getElementById('pe28-resultados-container').style.display = 'none';
+                    document.getElementById('pe28-espacio-vacio').style.display = 'block';
+                    document.getElementById('pe28-msg').innerText = "";
+                    document.getElementById('in-pe28-num').focus();
+                }
+                else {
+                    alert("Transacción no autorizada o inexistente."); document.getElementById('in-p12').value = '';
+                }
+            }
+            
+            // ====================== TRANSACCIONES COLABORADORES (Q) ======================
+            
+            else if (pantallaActual === 13) {
+                const userQuery = sanitize(document.getElementById('in-qg49-user').value);
+                if (userQuery !== '') {
+                    const info = buscarUsuario(userQuery);
+                    if(info && info.qg49_cr_rh) {
+                        const nomCompleto = info.nombre + " " + (info.ap || "") + " " + (info.am || "");
+                        document.getElementById('qg49-nombre').innerText = nomCompleto.trim().padEnd(30, ' ');
+                        document.getElementById('qg49-cr-rh').innerText = info.qg49_cr_rh; document.getElementById('qg49-perf-rh').innerText = info.qg49_perf_rh;
+                        document.getElementById('qg49-cr-seg').innerText = info.qg49_cr_seg; document.getElementById('qg49-perf-seg').innerText = info.qg49_perf_seg;
+                        document.getElementById('qg49-est-rh').innerText = info.qg49_est_rh; document.getElementById('qg49-est-seg').innerText = info.qg49_est_seg;
+                    } else { alert("QGA8015 USUARIO INEXISTENTE O DADO DE BAJA."); }
+                }
+            }
+            else if (pantallaActual === 14) {
+                const userQuery = sanitize(document.getElementById('in-qsme-user').value);
+                if (userQuery !== '') {
+                    const info = buscarUsuario(userQuery);
+                    if(info) {
+                        const nomCompleto = info.nombre + " " + (info.ap || "") + " " + (info.am || "");
+                        document.getElementById('qsme-usr1').innerText = info.userid.padEnd(8, ' ');
+                        document.getElementById('qsme-nom1').innerText = nomCompleto.trim();
+                        document.getElementById('qsme-nomi1').innerText = info.nomina;
+                        document.getElementById('qsme-puesto').innerText = info.qsme_puesto;
+                        document.getElementById('qsme-cr').innerText = info.qsme_crasig;
+                        
+                        if(info.qsme_puesto === "TMP1" || info.qsme_entemp === "NO") {
+                            document.getElementById('qsme-s-usr').innerText = "USUARIO   : ";
+                            document.getElementById('qsme-s-nom').innerText = "NOMBRE    : ";
+                            document.getElementById('qsme-s-nomi').innerText = "NOMINA    : ";
+                            document.getElementById('qsme-s-pue').innerText = "PUESTO    : ";
+                            document.getElementById('qsme-s-cr').innerText = "CR. ASIG. : ";
+                        } else {
+                            document.getElementById('qsme-s-usr').innerText = "USUARIO   :         ";
+                            document.getElementById('qsme-s-nom').innerText = "NOMBRE    :         ";
+                            document.getElementById('qsme-s-nomi').innerText = "NOMINA    :         ";
+                            document.getElementById('qsme-s-pue').innerText = "PUESTO    :         ";
+                            document.getElementById('qsme-s-cr').innerText = "CR. ASIG. :         ";
+                        }
+
+                        document.getElementById('qsme-motivo').innerText = info.qsme_motivo;
+                        document.getElementById('qsme-f-ini').innerText = info.qsme_fini.padEnd(10, ' ');
+                        document.getElementById('qsme-f-fin').innerText = info.qsme_ffin.padEnd(10, ' ');
+                        document.getElementById('qsme-en-temp').innerText = info.qsme_entemp;
+                        
+                        document.getElementById('pantalla-14').style.display = 'none'; 
+                        document.getElementById('pantalla-15').style.display = 'block';
+                        pantallaActual = 15; oiaIndicador.innerText = "01/001";
+                    } else { alert("QSA0098 USUARIO INEXISTENTE."); }
+                }
+            }
+            else if (pantallaActual === 16) {
+                const userQuery = sanitize(document.getElementById('in-qsci-user').value);
+                if (userQuery !== '') {
+                    const info = buscarUsuario(userQuery);
+                    if(info) {
+                        tempUserQSCI = info;
+                        document.getElementById('qsci-usr-echo').innerText = info.userid.padEnd(8, ' ');
+                        const rowStr = `${info.userid.padEnd(7, ' ')} ${info.ugesto.padEnd(6, ' ')} ${info.nombre.split(' ')[0].padEnd(15, ' ')} ${(info.ap || "").padEnd(18, ' ')} ${(info.am || "")}`;
+                        document.getElementById('qsci-row').innerText = rowStr;
+
+                        document.getElementById('pantalla-16').style.display = 'none'; document.getElementById('pantalla-17').style.display = 'block';
+                        pantallaActual = 17; document.getElementById('in-qsci-sel').focus();
+                    } else { alert("NO EXISTE INFORMACION PARA EL USUARIO INGRESADO."); }
+                }
+            }
+            else if (pantallaActual === 19) {
+                const crQuery = sanitize(document.getElementById('in-qg94-cr').value);
+                if (crQuery !== '') {
+                    const info = dbSucursales.find(s => s.cr === crQuery);
+                    if(info) {
+                        document.getElementById('qg94-estado').innerText = info.est.padEnd(10, ' ');
+                        document.getElementById('qg94-fapertura').innerText = info.fapert;
+                        document.getElementById('qg94-fcierre').innerText = info.fcierre;
+                        document.getElementById('qg94-usr1').innerText = info.u1; document.getElementById('qg94-term1').innerText = info.t1;
+                        document.getElementById('qg94-usr2').innerText = info.u2; document.getElementById('qg94-term2').innerText = info.t2;
+                    } else {
+                        alert("SUCURSAL NO ENCONTRADA O NO PERTENECE A LA RED.");
+                    }
+                }
+            }
+            else if (pantallaActual === 20) {
+                const opc = sanitize(document.getElementById('in-qm-opc').value);
+                const cod = sanitize(document.getElementById('in-qm-cod').value);
+                
+                if (opc === '8') {
+                    if (cod !== '') {
+                        const info = dbTerminales.find(t => t.term === cod);
+                        document.getElementById('qm-term1').innerText = cod; document.getElementById('qm-term2').innerText = cod;
+                        if(info) { document.getElementById('qm-activo').innerText = info.activo; } 
+                        else { document.getElementById('qm-activo').innerText = "N"; }
+                        
+                        document.getElementById('pantalla-20').style.display = 'none'; document.getElementById('pantalla-21').style.display = 'block';
+                        pantallaActual = 21; oiaIndicador.innerText = "14/058";
+                    } else { alert("Debe ingresar un Código de Terminal válido."); }
+                } else if (opc !== '') {
+                    alert("OPCION NO AUTORIZADA PARA ESTE PERFIL. Seleccione la opción 8."); document.getElementById('in-qm-opc').value = '';
+                }
+            }
+
+            // ====================== TRANSACCIONES DE CLIENTES (PE27 / PE28) ======================
+            
+            else if (pantallaActual === 26) {
+                const num = sanitize(document.getElementById('in-pe27-num').value);
+                const curp = sanitize(document.getElementById('in-pe27-curp').value);
+                const rfc = sanitize(document.getElementById('in-pe27-rfc').value);
+                const cta = sanitize(document.getElementById('in-pe27-cta').value);
+                
+                let clienteInfo = null;
+
+                if (num !== '') {
+                    clienteInfo = dbClientes.find(c => c.numcli === num);
+                } else if (curp !== '') {
+                    clienteInfo = dbClientes.find(c => c.curp.includes(curp));
+                } else if (rfc !== '') {
+                    clienteInfo = dbClientes.find(c => c.rfc.includes(rfc));
+                } else if (cta !== '') {
+                    clienteInfo = dbClientes.find(c => c.cuentas.some(ac => ac.cta === cta || ac.tdc === cta));
+                } else {
+                    alert("Debe ingresar información en al menos uno de los campos de búsqueda."); return;
+                }
+
+                if (clienteInfo) {
+                    document.getElementById('pe27-numcli').innerText = clienteInfo.numcli;
+                    document.getElementById('pe27-nombre').innerText = clienteInfo.nombre;
+                    document.getElementById('pe27-rfc').innerText = clienteInfo.rfc;
+                    document.getElementById('pe27-curp').innerText = clienteInfo.curp;
+                    document.getElementById('pe27-fnac').innerText = clienteInfo.fnac;
+                    document.getElementById('pe27-dom').innerText = clienteInfo.dom;
+                    document.getElementById('pe27-tel').innerText = clienteInfo.tel;
+                    document.getElementById('pe27-suc').innerText = clienteInfo.suc;
+                    
+                    document.getElementById('pantalla-26').style.display = 'none'; document.getElementById('pantalla-27').style.display = 'block';
+                    pantallaActual = 27; oiaIndicador.innerText = "04/001";
+                } else {
+                    alert("PEA1010 NO EXISTE INFORMACION PARA LOS DATOS PROPORCIONADOS.");
+                }
+            }
+
+            else if (pantallaActual === 28) {
+                const sel1 = sanitize(document.getElementById('in-pe28-sel1').value);
+                const numQuery = sanitize(document.getElementById('in-pe28-num').value);
+                
+                if (sel1 === 'X' && numQuery !== '') {
+                    let clienteEncontrado = dbClientes.find(c => c.numcli === numQuery);
+
+                    if (clienteEncontrado) {
+                        document.getElementById('pe28-msg').innerText = "PEA2000 CONSULTA TERMINADA";
+                        document.getElementById('pe28-cliente').innerText = clienteEncontrado.nombre;
+                        
+                        let htmlCuentas = "";
+                        clienteEncontrado.cuentas.forEach(c => {
+                            const sdispFormateado = c.sdisp.padStart(11, ' ');
+                            htmlCuentas += `<span class="c-cyan">   ${c.ent} ${c.cr} ${c.dcv} <span class="c-green">${c.cta}</span>    ${c.sit}  ACT    ${c.prod}    ${c.s}   <span class="c-green">${sdispFormateado}</span>   ${c.div}    ${c.nomcom}</span>\n`;
+                        });
+                        document.getElementById('pe28-resultados').innerHTML = htmlCuentas;
+
+                        document.getElementById('pe28-resultados-container').style.display = 'block';
+                        document.getElementById('pe28-espacio-vacio').style.display = 'none';
+                        document.getElementById('pe28-footer').innerText = "IN INICIO F4 LIMPIA F7 RETR F8 AVAN                               CL SALIR";
+                    } else {
+                        document.getElementById('pe28-msg').innerText = "PEA1012 NUMERO INEXISTENTE O NO ASOCIADO A UN CLIENTE.";
+                        document.getElementById('pe28-resultados-container').style.display = 'none';
+                        document.getElementById('pe28-espacio-vacio').style.display = 'block';
+                    }
+                } else {
+                    document.getElementById('pe28-msg').innerText = "DEBE MARCAR CON X LA OPCION Y TECLEAR EL DATO.";
+                }
+            }
+
+            // ====================== FLUJO E (ISPF SHELL) ======================
+            
+            else if (pantallaActual === 1) {
+                if (sanitize(document.getElementById('in-user').value) === '11112222' && sanitize(document.getElementById('in-pass').value) === 'ATC2024') {
+                    document.getElementById('pantalla-1').style.display = 'none'; document.getElementById('pantalla-2').style.display = 'block';
+                    pantallaActual = 2; oiaIndicador.innerText = "09/007"; document.querySelector('.opt-p2').focus();
+                } else {
+                    alert("DFHAC2015 ACCESO DENEGADO.");
+                    document.getElementById('in-user').value = ''; document.getElementById('in-pass').value = ''; document.getElementById('in-user').focus();
+                }
+            }
+            else if (pantallaActual === 2) {
+                document.querySelectorAll('.opt-p2').forEach(input => {
+                    if (sanitize(input.value) === 'S') {
+                        alert(`KLS001E ACCESO DENEGADO PARA ${input.getAttribute('data-name')}.`); input.value = '';
+                    }
+                });
+            }
+            else if (pantallaActual === 3) {
+                if (subEstado === 1) {
+                    document.getElementById('popup-cs130').style.display = 'none'; document.getElementById('pantalla-3').style.display = 'none'; document.getElementById('pantalla-4').style.display = 'block';
+                    pantallaActual = 4; subEstado = 0; oiaIndicador.innerText = "10/001"; document.getElementById('in-p4').focus(); return;
+                }
+                let exitosa = false;
+                document.querySelectorAll('.opt-p3').forEach(input => {
+                    if (sanitize(input.value) === 'S') {
+                        if (input.id === 'in-tsox1') exitosa = true;
+                        else { alert(`KLS001E ACCESO DENEGADO PARA ${input.getAttribute('data-name')}.`); input.value = ''; }
+                    }
+                });
+                if (exitosa) { document.getElementById('popup-cs130').style.display = 'block'; subEstado = 1; }
+            }
+            else if (pantallaActual === 4) {
+                document.getElementById('pantalla-4').style.display = 'none'; document.getElementById('pantalla-5').style.display = 'block';
+                pantallaActual = 5; oiaIndicador.innerText = "03/027"; document.getElementById('in-p5').focus();
+            }
+            else if (pantallaActual === 5) {
+                const opt = sanitize(document.getElementById('in-p5').value);
+                if (opt === '6') {
+                    document.getElementById('pantalla-5').style.display = 'none'; document.getElementById('pantalla-6').style.display = 'block';
+                    pantallaActual = 6; updateIspfHistory(); oiaIndicador.innerText = "24/006"; document.getElementById('in-p6').focus();
+                } else if (opt !== '') {
+                    alert("Seleccione Command (6)."); document.getElementById('in-p5').value = '';
+                }
+            }
+            else if (pantallaActual === 6) {
+                const cmd = sanitize(document.getElementById('in-p6').value);
+                if (cmd.startsWith('LU ')) {
+                    const userIdQuery = cmd.split(' ')[1];
+                    const info = buscarUsuario(userIdQuery);
+                    
+                    queryRealizada = cmd; 
+                    ispfHistory.unshift(cmd.toLowerCase()); if(ispfHistory.length > 7) ispfHistory.pop();
+                    updateIspfHistory();
+
+                    document.getElementById('p7-echo').innerText = cmd.toLowerCase();
+
+                    let datosUsuario = "";
+                    if (info) {
+                        const nomCompleto = info.nombre + " " + (info.ap || "") + " " + (info.am || "");
+                        let attr = "NONE";
+                        if(info.userid === "XMD7099" || info.userid === "TEST006") attr = "REVOKED"; 
+                        datosUsuario = `USER=${info.userid.padEnd(8,' ')}  NAME=${nomCompleto.trim().padEnd(28,' ')} OWNER=ATNUSUAR  CREATED=10.236\nDEFAULT-GROUP=ATNUSUAR PASSDATE=13.009 PASS-INTERVAL= 30 PHRASEDATE=N/A\nATTRIBUTES=${attr}\n`;
+                    } else {
+                        datosUsuario = `USER=${userIdQuery.padEnd(8,' ')}  NAME=USUARIO NO ENCONTRADO\n***\n`;
+                    }
+
+                    document.getElementById('p7-datos-usuario').innerText = datosUsuario;
+                    document.getElementById('pantalla-6').style.display = 'none'; document.getElementById('pantalla-7').style.display = 'block';
+                    pantallaActual = 7; document.getElementById('in-p7').focus();
+                } else if (cmd !== '') {
+                    alert("Comando ISPF no reconocido."); document.getElementById('in-p6').value = '';
+                }
+            }
+            else if (pantallaActual === 7) {
+                const userIdQuery = queryRealizada.split(' ')[1];
+                const info = buscarUsuario(userIdQuery);
+                
+                let textoTemporalidad = "NO EXISTEN TEMPORALIDADES ACTIVAS PARA ESTE USUARIO.\n\n";
+                if (info && info.sun_temp) {
+                    textoTemporalidad = info.sun_temp;
+                }
+
+                document.getElementById('p8-datos-temporales').innerText = textoTemporalidad;
+                document.getElementById('pantalla-7').style.display = 'none'; document.getElementById('pantalla-8').style.display = 'block';
+                pantallaActual = 8; oiaIndicador.innerText = "21/006"; document.getElementById('in-p8').focus();
+            }
+            else if (pantallaActual === 8) {
+                document.getElementById('pantalla-8').style.display = 'none'; 
+                document.getElementById('pantalla-6').style.display = 'block';
+                pantallaActual = 6; oiaIndicador.innerText = "24/006"; 
+                document.getElementById('in-p6').value = ''; document.getElementById('in-p6').focus();
+            }
+        }
+    </script>
+</body>
+</html>
